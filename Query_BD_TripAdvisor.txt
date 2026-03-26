@@ -1,0 +1,329 @@
+-- Procedura di scrittura query
+
+--SELECT Campi Proiezione (con operatorti aritmetici e/o eventuali ridenomiazioni)
+--FROM Tabella
+--WHERE condizione (eventualmente con LIKE)
+--ORDER BY campi di ordinamento
+
+--1) Dove si trovano le informazioni? -> FROM
+--2) Servono tutte le informazioni? -> WHERE
+--3) Cosa vuole visualizzare l'utente? Servono operazioni aritmetiche o ridenominazioni? -> SELECT
+--4) E' necessario ordinare le informazioni? -> ORDER BY
+
+
+-- ESEMPIO DI PROIEZIONE
+SELECT Nome,Cognome FROM UTENTI;
+
+-- ESEMPI di SELEZIONE
+
+SELECT *
+
+FROM HOTEL
+
+WHERE Categoria='3 STELLE';
+
+
+
+SELECT *
+
+FROM UTENTI
+
+WHERE Numero_di_Recensioni>0;
+
+
+
+-- ESEMPI DI QUERY
+
+
+
+-- Query n.1: trovare nomi e cognomi degli utenti che hanno effettuato almeno una recesione 
+
+SELECT Nome, Cognome
+
+FROM UTENTI
+
+WHERE Numero_di_Recensioni>0;
+
+
+
+
+-- Query n.2: trovare il nome degli hotel che si trovano a NAPOLI
+
+SELECT Nome
+
+FROM HOTEL
+
+WHERE Città='Napoli';
+
+
+
+SELECT Nome
+
+FROM HOTEL
+
+WHERE Città LIKE '_apoli';
+
+
+
+SELECT Nome
+
+FROM HOTEL
+
+WHERE UPPER(Città) = 'NAPOLI';
+
+
+
+
+-- Query n.3: trovare il cognnome degli utenti il cui nome termina per 'o' e inizia per 'v'
+
+
+SELECT Cognome
+
+FROM UTENTI
+
+WHERE UPPER(Nome) like 'V%O';
+
+
+-- Query n.4: trovare la valutazione media incrementale dell'Hotel 'Casa Chianese', qualora la prossima recensione abbia punteggio 1 ed anche quella di tutti gli hotel
+
+
+SELECT (ValutazioneMedia +1)/2 AS Valutazione_media_ipotetica_casachianese
+
+FROM HOTEL
+
+WHERE UPPER(Nome)='CASA CHIANESE';
+
+
+
+SELECT Nome AS Hotel, (ValutazioneMedia +1)/2 AS Valutazione_media_ipotetica
+
+FROM HOTEL;
+
+
+
+
+-- Query n.5: selezionare il nome e cognome degli utenti ordinati alfabeticamente
+
+
+SELECT Cognome, Nome
+
+FROM UTENTI
+
+ORDER BY Cognome, Nome;
+
+
+-- Query n.6: selezionare il nome e cognome degli utenti (ordinati alfabeticamente) che non hanno effettuato alcune recensione e che sono di Procida
+
+
+SELECT Nome, Cognome
+FROM UTENTI
+
+WHERE Numero_di_recensioni=0 AND UPPER(Città)='PROCIDA'
+
+-- Query n.7: Trovare la username degli utente che hanno lascaito un commento su 'Casa Chianese'
+
+
+SELECT R.Utente
+
+FROM RECENSIONI R, HOTEL 
+H
+WHERE R.Hotel=H.Codice AND UPPER(H.Nome)='CASA CHIANESE';
+
+
+
+SELECT R.Utente
+
+FROM RECENSIONI R JOIN HOTEL H ON R.Hotel=H.Codice
+
+WHERE UPPER(H.Nome)='CASA CHIANESE';
+
+
+
+-- Query n.8: Trovare il codice degli hotel che ha commentato 'MOSCATO'
+
+
+SELECT R.Hotel
+
+FROM UTENTI U JOIN RECENSIONI R ON U.Username=R.Utente
+
+WHERE UPPER(U.Cognome)='MOSCATO';
+
+
+
+
+-- Query n.9: Trovare il nome degli hotel che ha commentato 'MOSCATO'
+
+
+SELECT H.Nome
+
+FROM (UTENTI U JOIN RECENSIONI R ON U.Username=R.Utente) JOIN HOTEL H ON R.Hotel=H.Codice
+
+WHERE UPPER(U.Cognome)='MOSCATO';
+
+-- Query n.10: trovare nome e cognome degli utenti iscritti con eventualmente i testi delle recensioni fatte
+
+
+SELECT U.Cognome, U.Nome, R.Testo 
+
+FROM UTENTI U LEFT JOIN RECENSIONI R ON U.Username=R.Utente;
+
+ORDER BY U.Cognome;
+
+
+
+
+-- Query n.11: trovare nome e cognome degli utenti iscritti che non hanno mai effettuato commenti
+
+
+SELECT U.Cognome, U.Nome
+
+FROM UTENTI U LEFT JOIN RECENSIONI R ON U.Username=R.Utente
+
+WHERE R.Testo IS NULL;
+
+
+
+-- Query n.12: trovare nome e cognome degli utenti  che hanno commentato 'Bella Procida'
+
+
+SELECT DISTINCT U.Cognome AS COGNOME_UTENTE, U.Nome AS NOME_UTENTE
+
+FROM (UTENTI U JOIN RECENSIONI R ON U.Username=R.Utente) JOIN HOTEL H ON R.Hotel=H.Codice
+
+WHERE UPPER(H.Nome)='BELLA PROCIDA'
+ORDER BY U.Cognome, U.Nome;
+
+
+
+
+-- Query n.13: Trovare il punteggio medio delle valut
+azione di tutti gli hotel
+
+
+SELECT AVG(Valutazionemedia) AS Punteggio_Medio_Hotel
+FROM HOTEL;
+
+
+
+-- Query n.14: Trovare il costo massimo e minimo per notte degli hotel trippati
+
+
+SELECT MIN(Costo) AS Costo_Minimo_per_notte, MAX(Costo) AS Costo_Massimo_per_notte
+
+FROM HOTEL;
+
+
+
+INSERT INTO HOTEL VALUES ('CCCC','Casa Cotroneo','Wifi Gratuito','Tecnologia e sistemi operativi a valanga!', '5 STELLE','Italiano','Baiano','Avellino','Campania','Via tal dei Tali 100',200,NULL,NULL);
+
+
+
+-- Query n.15: Trovare l'ammontare delle recensioni fatte agli hotel trippati
+
+
+SELECT SUM(Numerorecensioni) AS Numero_totale_recensioni
+
+FROM HOTEL;
+
+
+
+-- Query n.16: trovare il numero di hotel che hanno avuto almeno una recesnsione
+
+
+
+SELECT COUNT(*) AS Numero_Hotel_con_recensioni
+
+FROM HOTEL
+WHERE Numerorecensioni>0;
+
+
+
+-- Query n.17: trovare per ogni hotel (nome) il numero di recensioni (non considerando l'informazione 'numerorecensioni' della tabella HOTEL)
+
+
+SELECT H.NOME, COUNT(*) AS NUMERO_RECENSIONI 
+
+FROM HOTEL H JOIN RECENSIONI R ON H.Codice=R.Hotel
+
+GROUP BY H.Nome;
+
+
+
+-- Procedura per costruire una query
+
+
+-- 1) Dove si trovano le informazioni? -> FROM (con ventuali join)
+
+-- 2) Quali informazioni servono? -> WHERE
+
+-- 3) Dovete effettuare ragruppamenti? -> GROUP BY
+
+-- 4) Dovete filtrare qualche gruppo? -> HAVING
+
+-- 5) Dovete aggregare? ->SELECT
+
+-- 6) Cosa visualizzare l'utente? -> SELECT
+
+-- 7) Bisogna effetturare ordinamenti? -> ORDER BY
+
+
+
+-- SELECT campi di proiezione (con eventuali aggrgazioni)
+
+-- FROM Elenco Tabelle (in join)
+
+-- WHERE Condizione di selezione
+
+-- GROUP BY campi di raggruppamento
+
+-- HAVING Condizione sui gruppi
+
+-- ORDER BY campi di ordinamento
+
+
+
+-- Query n.18: Trovare per ogni utente (cognome) e per ogni hotel (nome) il numero di recensioni fatte da quall'utente su quell'hotel
+
+
+SELECT U.Cognome, H.Nome, COUNT(*) AS Numero_Recensioni
+
+FROM (UTENTI U JOIN RECENSIONI R ON U.Username=R.Utente) JOIN HOTEL H ON R.Hotel=H.Codice
+
+GROUP BY U.Cognome, H.Nome
+;
+
+
+
+-- Query n.19: Trovare per ogni utente (cognome) il numero di recensioni fatte qualora siano maggiori di 1
+
+
+
+SELECT U.Cognome, COUNT(*) AS Numero_Recensioni
+
+FROM (UTENTI U JOIN RECENSIONI R ON U.Username=R.Utente) JOIN HOTEL H ON R.Hotel=H.Codice
+
+GROUP BY U.Cognome
+
+HAVING COUNT(*)>1 ;
+
+
+
+-- Query n.20: Trovare per ogni utente (cognome) il testo delle recesioni effettuate sui vari hotel (nome)
+
+
+SELECT U.Cognome, R.Testo, H.Nome
+
+FROM (UTENTI U JOIN RECENSIONI R ON U.Username=R.Utente) JOIN HOTEL H ON R.Hotel=H.Codice
+
+ORDER BY U.Cognome;
+
+
+
+-- Query n.21: Trovare per ogni utente la sua valutazione media sugli hotel trippati
+
+
+SELECT U.Cognome, AVG(R.Valutazione) AS Valutazione_Media
+
+FROM UTENTI U JOIN RECENSIONI R ON U.Username=R.Utente
+
+GROUP BY U.Cognome;

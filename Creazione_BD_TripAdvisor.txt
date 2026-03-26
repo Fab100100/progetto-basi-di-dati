@@ -1,0 +1,107 @@
+﻿--CREAZIONE TABELLA HOTEL
+CREATE TABLE HOTEL (
+Codice CHAR(4),
+Nome VARCHAR2(100) NOT NULL,
+Servizi  CLOB,
+Descrizione VARCHAR2(500),
+Categoria CHAR(8) CHECK (Categoria='1 STELLA' OR Categoria='2 STELLE' OR  Categoria='3 STELLE' OR Categoria='4 STELLE' OR Categoria='5 STELLE'),
+Lingue VARCHAR2(500),
+Città VARCHAR2(150),
+Provincia VARCHAR2(150),
+Regione VARCHAR2(50),
+Indirizzo VARCHAR2 (150),
+Costo NUMBER,
+NumeroRecensioni INTEGER,
+ValutazioneMedia NUMBER,
+CONSTRAINT PK_HOTEL PRIMARY KEY(Codice)
+);
+
+
+--CREAZIONE TABELLA UTENTI
+CREATE TABLE UTENTI(
+Username VARCHAR2(20),
+Nome VARCHAR2(150) NOT NULL,
+Cognome VARCHAR2(150) NOT NULL,
+Città VARCHAR2(150) NOT NULL,
+Password VARCHAR2(16) CHECK(LENGTH(Password)>=5),
+Numero_di_recensioni INTEGER DEFAULT 0,
+CONSTRAINT PK_UTENTI PRIMARY KEY(Username)
+);
+
+
+
+-- CREAZIONE TABELLA RECENSIONI
+CREATE TABLE RECENSIONI(
+ID INTEGER,
+Utente VARCHAR2(20),
+Hotel CHAR(4),
+Testo CLOB,
+Valutazione INTEGER,
+Data DATE,
+Titolo VARCHAR2(150),
+CONSTRAINT PK_RECENSIONE PRIMARY KEY(ID)
+);
+
+-- AGGIUNTA VINCOLI DI CHIAVE ESTERNA CON ALTER TABLE
+ALTER TABLE RECENSIONI ADD CONSTRAINT FK_RECENSIONI_HOTEL FOREIGN KEY (Hotel) REFERENCES HOTEL(Codice) ON DELETE CASCADE;
+ALTER TABLE RECENSIONI ADD CONSTRAINT FK_RECENSIONI_UTENTI FOREIGN KEY (Utente) REFERENCES UTENTI(Username) ON DELETE CASCADE;
+
+
+
+-- ESEMPI DI INSERIMENTO
+
+INSERT INTO UTENTI(Username,Nome,Cognome,Città,Password) values('vmoscato','VINCENZO','MOSCATO','POZZUOLI','moscato001');
+
+INSERT INTO UTENTI(Username,Nome,Cognome,Città,Password) values('carlosan','CARLO','SANSONE','NAPOLI','carlosan001');
+
+INSERT INTO UTENTI(Username,Nome,Cognome,Città,Password) values('ptramont','PORFIRIO','TRAMONTANA','PROCIDA','tram001');
+
+INSERT INTO UTENTI(Username,Nome,Cognome,Città,Password) values('amalfi','DOMENICO','AMALFITANO','ISCHIA','analfi001');
+
+
+INSERT INTO HOTEL VALUES ('AAAA','Casa Chianese','Cucina di classe, Wifi Gratuito','Luogo accogliente per coppie', '3 STELLE','Napoletano, Italiano','Napoli','Napoli','Campania','Via Manzoni 100',100,0,0);
+INSERT INTO HOTEL VALUES ('BBBB','Bella Procida','Wifi Gratuito','Luogo ottimo per la tranquillità', '4 STELLE','Italiano, Inglese','Procida','Napoli','Campania','Via dei Tramonti 10',150,0,0);
+INSERT INTO RECENSIONI VALUES (1,'vmoscato','AAAA','Non mi è piaciuta la cucina, stavo da solo, mi stavo suicidando....e chianese non aveva dazn!',1,'13-Oct-2021','Che delusione!!!');
+INSERT INTO RECENSIONI VALUES (2,'vmoscato','BBBB','Procida è bella ma se stai solo 1 giorno, altrimenti ti appalli..come Porfirio a viverci?',2,'14-Oct-2021','Consiglio soggiorni limtato!!');
+INSERT INTO RECENSIONI VALUES (3,'carlosan','BBBB','Periodo di relax e riflessione..ottimo il soggiorno!',4,'14-Oct-2021','Serenità');
+INSERT INTO RECENSIONI VALUES (4,'amalfi','AAAA','Bella esperienza con la mia fidanzata..anche se chianese non sa cucinare!',3,'14-Oct-2021','Romanticismo');
+
+- AGGIORNAMENTO DATI
+
+UPDATE UTENTI SET Numero_di_recensioni=2 where username='vmoscato';
+UPDATE UTENTI SET Numero_di_recensioni=1 where username='carlosan';
+UPDATE UTENTI SET Numero_di_recensioni=1 where username='amalfi';
+UPDATE HOTEL SET NumeroRecensioni=1 where Codice='AAAA';
+UPDATE HOTEL SET NumeroRecensioni=1 where Codice='BBBB';
+UPDATE HOTEL SET ValutazioneMedia=2 where Codice='AAAA';
+UPDATE HOTEL SET ValutazioneMedia=3 where Codice='BBBB';
+
+
+
+-- GESTIONE SICUREZZA
+
+-- Gli script sono commentati in quanto non eseguibile in Oracle Live SQL
+
+-- CREAZIONE UTENTE_HOTEL
+--CREATE USER hotel IDENTIFIED BY trip0001;
+
+--GRANT CONNECT TO hotel;
+--GRANT UPDATE ON MOSCATO.HOTEL TO hotel;
+--GRANT SELECT ON MOSCATO.RECENSIONI, MOSCATO.UTENTI TO hotel;
+
+-- CREAZIONE UTENTE_UTENTE
+--CREATE USER utente IDENTIFIED BY trip0002;
+--GRANT CONNECT TO utente;
+--GRANT SELECT ON MOSCATO.HOTEL TO utente;
+--GRANT UPDATE ON MOSCATO.RECENSIONI, MOSCATO.UTENTI TO utente;
+
+
+-- ESEMPI DI CANCELLAZIONE E AGGIORNAMENTO
+
+-- Gli script sono commentati per non alterare l'istanza della base di dati
+
+--DELETE FROM UTENTI WHERE Username='vmoscato';
+--DELETE FROM HOTEL WHERE Codice='AAAA';
+--UPDATE HOTEL SET Categoria='4 STELLE', Costo=135 WHERE Codice='AAAA';
+ORDER BY Cognome, Nome
+
